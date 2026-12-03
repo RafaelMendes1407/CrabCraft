@@ -28,6 +28,12 @@ accessibility expansion and translated settings rendering. WSL2 and Docker Deskt
 installed on the test machine (Windows component store corruption, error 14098), so P-04 and
 the Docker daemon part of F-09 remain unvalidated on Windows.
 
+macOS distribution: the release workflow builds separate native Apple Silicon and
+Intel zip archives with a Finder app bundle and the distributed license notices.
+Each macOS runner checks the Mach-O architecture, verifies the ad-hoc signature
+after extraction and runs the packaged binary with `--version`. Interactive
+validation with a real Rust project on macOS remains pending.
+
 Security self-assessment infrastructure: dedicated workflow, local execution
 through `scripts/security-audit.sh`, JSON/Markdown reports, per-crate SBOM,
 `unsafe` inventory, Gitleaks and bounded fuzzing on scheduled/manual runs.
@@ -37,6 +43,10 @@ analysis now requires both commands to succeed. This changes no feature readines
 status and does not certify legal compliance or platform parity. Two exact historical
 Gitleaks fingerprints from the formatting commit document the existing synthetic signature
 fixture; its current value is now TEST-SIGNATURE to avoid repeated false positives.
+
+Dependency audit (2026-12-03): both the workspace and fuzz lockfiles use
+`url` 2.5.9 to address RUSTSEC-2026-0592 and replace the yanked
+`pin-project-lite` 0.2.17 with 0.2.19.
 
 Dependency audit (2026-11-12): `libsqlite3-sys` 0.39.1,
 `pulldown-cmark` 0.13.6 and `rustix` 1.1.6 fix the RustSec advisories

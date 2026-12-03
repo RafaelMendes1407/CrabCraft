@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+- Add macOS downloads for Apple Silicon and Intel. Each zip contains a native
+  CrabCraft app bundle with an ad-hoc signature.
+- Verify the architecture, signature and version of the extracted app in the
+  release workflow.
+
+- Update `url` to 2.5.9 to address RUSTSEC-2026-0592.
+
 ## 0.6.0
 
 ### Windows
