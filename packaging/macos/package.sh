@@ -46,11 +46,15 @@ with open(path, "wb") as plist:
 PYTHON
 
 plutil -lint "$app/Contents/Info.plist"
-lipo -verify_arch "$arch" "$binary"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 ditto -c -k --keepParent "$app" "$archive"
 ditto -x -k "$archive" "$staging/extracted"
 packaged="$staging/extracted/CrabCraft.app"
+actual_arch=$(lipo "$packaged/Contents/MacOS/crabcraft" -archs)
+if [[ $actual_arch != "$arch" ]]; then
+  echo "Packaged executable has architecture $actual_arch, expected $arch" >&2
+  exit 1
+fi
 codesign --verify --strict "$packaged"
 "$packaged/Contents/MacOS/crabcraft" --version | grep -Fx "CrabCraft $version"
