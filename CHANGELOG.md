@@ -7,6 +7,8 @@
 - Verify the architecture, signature and version of the extracted app in the
   release workflow.
 
+- Update `url` to 2.5.9 to address RUSTSEC-2026-0592.
+
 ## 0.6.0
 
 ### Windows

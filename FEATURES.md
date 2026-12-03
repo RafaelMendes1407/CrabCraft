@@ -44,6 +44,9 @@ status and does not certify legal compliance or platform parity. Two exact histo
 Gitleaks fingerprints from the formatting commit document the existing synthetic signature
 fixture; its current value is now TEST-SIGNATURE to avoid repeated false positives.
 
+Dependency audit (2026-12-03): both the workspace and fuzz lockfiles use
+`url` 2.5.9 to address RUSTSEC-2026-0592.
+
 Dependency audit (2026-11-12): `libsqlite3-sys` 0.39.1,
 `pulldown-cmark` 0.13.6 and `rustix` 1.1.6 fix the RustSec advisories
 identified in `short_audit.md`. CI checks advisories and licenses
