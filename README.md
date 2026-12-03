@@ -38,8 +38,11 @@ Download the latest build from the [releases page](https://github.com/RafaelMend
 | Windows x64 | `CrabCraft-<version>-setup.exe` | Run the installer. |
 | Windows x64 | `CrabCraft-<version>-windows-x64.zip` | Unzip it and run `CrabCraft.exe`. |
 | Linux x86_64 | `CrabCraft-<version>-linux-x86_64.tar.gz` | Unpack it, then run `./install.sh` or `./crabcraft`. |
+| macOS Apple Silicon | `CrabCraft-<version>-macos-arm64.zip` | Unzip it, then move `CrabCraft.app` to Applications. |
+| macOS Intel | `CrabCraft-<version>-macos-x86_64.zip` | Unzip it, then move `CrabCraft.app` to Applications. |
 
-The builds are not code-signed, so Windows SmartScreen may warn. `SHA256SUMS.txt` lists the
+Windows builds may trigger SmartScreen. macOS builds use ad-hoc signing, and Gatekeeper
+may require approval in System Settings › Privacy & Security. `SHA256SUMS.txt` lists the
 checksums. Linux and Windows builds and core library tests run in CI. Interactive desktop,
 debugger and screen-reader verification described in the guides was performed on Linux;
 Windows desktop and real Windows/WSL sessions still need validation.

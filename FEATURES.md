@@ -28,6 +28,12 @@ accessibility expansion and translated settings rendering. WSL2 and Docker Deskt
 installed on the test machine (Windows component store corruption, error 14098), so P-04 and
 the Docker daemon part of F-09 remain unvalidated on Windows.
 
+macOS distribution: the release workflow builds separate native Apple Silicon and
+Intel zip archives with a Finder app bundle and the distributed license notices.
+Each macOS runner checks the Mach-O architecture, verifies the ad-hoc signature
+after extraction and runs the packaged binary with `--version`. Interactive
+validation with a real Rust project on macOS remains pending.
+
 Security self-assessment infrastructure: dedicated workflow, local execution
 through `scripts/security-audit.sh`, JSON/Markdown reports, per-crate SBOM,
 `unsafe` inventory, Gitleaks and bounded fuzzing on scheduled/manual runs.
