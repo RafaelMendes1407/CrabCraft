@@ -161,16 +161,20 @@ mod plain_tests {
 /// prefix and `/` versus `\` separators do not matter (`\\?\C:\a\b` equals `C:\a/b`); elsewhere
 /// this is plain equality. It does not resolve `..`, symlinks or letter case.
 pub fn same_spelling(a: &std::path::Path, b: &std::path::Path) -> bool {
-    if a == b {
-        return true;
-    }
+    // Keep platform branches separate so Clippy's `needless_bool` lint does not trigger
+    // on non-Windows targets where `a == b` is the only check.
     #[cfg(windows)]
     {
+        if a == b {
+            return true;
+        }
         let key = |path: &std::path::Path| plain(path).to_string_lossy().replace('/', "\\");
         key(a) == key(b)
     }
     #[cfg(not(windows))]
-    false
+    {
+        a == b
+    }
 }
 
 #[cfg(test)]

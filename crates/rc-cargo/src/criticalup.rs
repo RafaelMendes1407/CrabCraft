@@ -137,14 +137,14 @@ pub fn inspect(root: &Path, stop: &CancelToken) -> Result<Snapshot, Error> {
     let directory = tempfile::Builder::new().prefix("crabcraft-criticalup-manifest-").tempdir().map_err(|_| Error::Io)?;
     let path = directory.path().join("criticalup.toml");
     std::fs::write(&path, &bytes).map_err(|_| Error::Io)?;
-    Ok(Snapshot(Arc::new(ManifestData {
-        root,
-        path,
-        release: product.release.clone(),
-        packages: product.packages.clone(),
-        digest: format!("{:x}", Sha256::digest(&bytes)),
-        _directory: directory,
-    })))
+    let hash = Sha256::digest(&bytes);
+    let mut digest = String::with_capacity(hash.len() * 2);
+    for byte in hash {
+        use std::fmt::Write;
+        let _ = write!(digest, "{byte:02x}");
+    }
+
+    Ok(Snapshot(Arc::new(ManifestData { root, path, release: product.release.clone(), packages: product.packages.clone(), digest, _directory: directory })))
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Context {

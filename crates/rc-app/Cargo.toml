@@ -3,6 +3,7 @@ name = "rc-app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 description = "CrabCraft: a lightweight native IDE for Rust"
 
 [[bin]]
@@ -14,12 +15,11 @@ tokio-postgres = "0.7.18"
 bytes = "1"
 futures-util = "0.3"
 fallible-iterator = "0.3"
-rusqlite = { version = "0.41", features = ["bundled", "hooks", "limits", "extra_check"] }
-anyhow.workspace = true
+rusqlite = { version = "0.43.0", features = ["bundled", "hooks", "limits", "extra_check"] }
 tempfile = "3"
 serde.workspace = true
 serde_json.workspace = true
-sha2 = "0.10"
+sha2 = { workspace = true }
 tokio-rustls = "0.26"
 rustls-native-certs = "0.8"
 # Dependency versions in Cargo.toml (C-02, C-04).
@@ -35,26 +35,27 @@ reqwest = { version = "0.13.5", default-features = false, features = ["rustls", 
 tokio = { workspace = true, features = ["io-std"] }
 egui.workspace = true
 eframe.workspace = true
-egui-wgpu.workspace = true
-wgpu.workspace = true
-rc-text.workspace = true
-rc-syntax.workspace = true
-rc-editor.workspace = true
-rc-kit.workspace = true
-rc-core.workspace = true
-rc-dotnet.workspace = true
-rc-cargo.workspace = true
-rc-lsp.workspace = true
-rc-term.workspace = true
-rc-search.workspace = true
-rc-vcs.workspace = true
-rc-dap.workspace = true
-rfd = "0.17"
-dirs = "6"
-muda = { version = "0.21", default-features = false }
-egui_commonmark = { version = "0.26.0", default-features = false, features = ["pulldown_cmark", "load-images"] }
-egui_extras = { version = "0.37", default-features = false, features = ["image", "file"] }
-image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif"] }
+
+# Keep internal workspace crates as direct relative path dependencies instead of
+# `workspace = true` to avoid a known `cargo-deny` (`unresolved-workspace-dependency`)
+# bug in the CI security check.
+rc-text = { path = "../rc-text" }
+rc-syntax = { path = "../rc-syntax" }
+rc-editor = { path = "../rc-editor" }
+rc-kit = { path = "../rc-kit" }
+rc-core = { path = "../rc-core" }
+rc-lsp = { path = "../rc-lsp" }
+rc-dap = { path = "../rc-dap" }
+rc-dotnet = { path = "../rc-dotnet" }
+rc-cargo = { path = "../rc-cargo" }
+rc-vcs = { path = "../rc-vcs" }
+rc-search = { path = "../rc-search" }
+rc-term = { path = "../rc-term" }
+
+rfd = "0.18"
+dirs = "7.0"
+muda = { version = "0.22", default-features = false }
+egui_commonmark = { version = "0.27", default-features = false, features = ["pulldown_cmark", "load-images"] }
 
 # Stopping perf with SIGINT (A-01).
 [target.'cfg(unix)'.dependencies]
@@ -65,12 +66,13 @@ objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSURL", "NSString"] }
 
 [target.'cfg(windows)'.dependencies]
-wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "dx12", "wgsl"] }
+wgpu = { workspace = true, features = ["std", "parking_lot", "dx12", "wgsl"] }
 
 # Linux: Vulkan (or OpenGL ES where there is none), on X11 and Wayland.
 [target.'cfg(target_os = "linux")'.dependencies]
-wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "vulkan", "gles", "wgsl"] }
-eframe = { version = "0.37", default-features = false, features = ["default_fonts", "wgpu_no_default_features", "persistence", "x11", "wayland"] }
+wgpu = { workspace = true, features = ["std", "parking_lot", "vulkan", "gles", "wgsl"] }
+#eframe = { version = "0.37", default-features = false, features = ["default_fonts", "wgpu_no_default_features", "persistence", "x11", "wayland"] }
+eframe = {workspace = true, features = ["x11", "wayland"]}
 
 [dev-dependencies]
 egui_kittest.workspace = true

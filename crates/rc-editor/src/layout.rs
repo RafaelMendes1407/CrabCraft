@@ -177,7 +177,7 @@ pub fn layout_line(input: &LineInput, scheme: &Scheme, font: &EditorFont, layout
     let push_section = |job: &mut LayoutJob, hl: Hl, start: usize| {
         let end = job.text.len();
         if end > start {
-            job.sections.push(LayoutSection { leading_space: 0.0, byte_range: br(start, end), format: format_for(hl, scheme, size) });
+            job.sections.push(LayoutSection { leading_space: 0.0, wrap_indent: 0.0, byte_range: br(start, end), format: format_for(hl, scheme, size) });
         }
     };
     let mut vi = input.virtuals.iter().peekable();
@@ -199,7 +199,7 @@ pub fn layout_line(input: &LineInput, scheme: &Scheme, font: &EditorFont, layout
             job.text.push_str(&text);
             nchars += text.chars().count();
             visual += text.chars().count();
-            job.sections.push(LayoutSection { leading_space: 0.0, byte_range: br(start_byte, job.text.len()), format: fmt });
+            job.sections.push(LayoutSection { leading_space: 0.0, wrap_indent: 0.0, byte_range: br(start_byte, job.text.len()), format: fmt });
             virtuals.push((start_char..nchars, v.kind));
             if v.kind == VirtualKind::FoldPlaceholder {
                 cut_at = Some(col);
@@ -260,7 +260,7 @@ pub fn layout_line(input: &LineInput, scheme: &Scheme, font: &EditorFont, layout
         col_to_char.truncate(len);
         job.text.push_str(&text);
         nchars += text.chars().count();
-        job.sections.push(LayoutSection { leading_space: 0.0, byte_range: br(start_byte, job.text.len()), format: fmt });
+        job.sections.push(LayoutSection { leading_space: 0.0, wrap_indent: 0.0, byte_range: br(start_byte, job.text.len()), format: fmt });
         virtuals.push((start_char..nchars, v.kind));
     }
     // The end-of-line column maps to just before trailing virtual text… unless the line was
@@ -295,7 +295,7 @@ pub fn layout_line(input: &LineInput, scheme: &Scheme, font: &EditorFont, layout
     }
     if job.text.is_empty() {
         // An empty galley still needs the font's row height for the caret.
-        job.sections.push(LayoutSection { leading_space: 0.0, byte_range: br(0, 0), format: format_for(Hl::Plain, scheme, size) });
+        job.sections.push(LayoutSection { leading_space: 0.0, wrap_indent: 0.0, byte_range: br(0, 0), format: format_for(Hl::Plain, scheme, size) });
     }
     let galley = layout(job);
     LineLayout { galley, col_to_char, len, virtuals, suffix_start }

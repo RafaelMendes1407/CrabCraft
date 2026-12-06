@@ -55,8 +55,16 @@ pub struct Shelf {
     checksum: String,
 }
 fn digest(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    use std::fmt::Write;
+
+    let hash = Sha256::digest(bytes);
+    let mut out = String::with_capacity(hash.len() * 2);
+    for byte in hash {
+        let _ = write!(out, "{byte:02x}");
+    }
+    out
 }
+
 /// One spelling per repository: on Windows Git reports `C:/x` while the IDE keeps `\\?\C:\x`.
 fn root_name(root: &Path) -> Result<String, Error> {
     let name = rc_core::paths::plain(root).to_str().ok_or(Error::Unsupported)?.to_string();

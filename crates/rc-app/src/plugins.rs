@@ -66,8 +66,16 @@ fn basename(s: &str) -> bool {
     !s.is_empty() && s.len() <= 128 && !matches!(s, "." | "..") && !s.contains(['/', '\\', ':', '\0'])
 }
 fn hash(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    use std::fmt::Write;
+
+    let digest = Sha256::digest(bytes);
+    let mut out = String::with_capacity(digest.len() * 2);
+    for byte in digest {
+        let _ = write!(out, "{byte:02x}");
+    }
+    out
 }
+
 impl Manifest {
     fn validate(&self) -> Result<(), Error> {
         if self.protocol != 1

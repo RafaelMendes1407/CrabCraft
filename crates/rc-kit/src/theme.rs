@@ -429,7 +429,7 @@ pub fn apply(ctx: &egui::Context, dark: bool) {
     v.extreme_bg_color = p.control_bg;
     v.text_edit_bg_color = Some(p.control_bg);
     v.faint_bg_color = p.header_bg;
-    v.code_bg_color = p.editor_bg;
+    v.code.bg_color = p.editor_bg;
     v.window_stroke = Stroke::new(1.0, p.popup_border);
     v.window_corner_radius = CornerRadius::same(12);
     v.menu_corner_radius = CornerRadius::same(8);
@@ -441,7 +441,7 @@ pub fn apply(ctx: &egui::Context, dark: bool) {
     v.warn_fg_color = p.warn;
     v.selection.bg_fill = p.editor_selection;
     v.selection.stroke = Stroke::new(1.0, p.accent);
-    v.striped = false;
+    v.grid.striped = false;
     v.interact_cursor = None;
     v.collapsing_header_frame = false;
     v.indent_has_left_vline = false;

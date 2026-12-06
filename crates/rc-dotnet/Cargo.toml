@@ -3,9 +3,9 @@ name = "rc-dotnet"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [dependencies]
-anyhow.workspace = true
 tokio = { version = "1", features = ["rt-multi-thread", "process", "io-util", "sync", "time", "macros", "fs"] }
 
 [target.'cfg(unix)'.dependencies]
