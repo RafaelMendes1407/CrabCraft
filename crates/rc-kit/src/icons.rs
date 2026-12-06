@@ -107,8 +107,8 @@ fn rasterize(key: Key) -> Option<ColorImage> {
 /// native menus, which draw their own images.
 pub fn rgba(ico: Ico, dark: bool, px: u32) -> Option<(Vec<u8>, u32, u32)> {
     let img = rasterize(Key { name: ico.0, dark, px, variant: Variant::Normal })?;
-    let [w, h] = img.size;
-    let bytes = img.pixels.iter().flat_map(|c| c.to_srgba_unmultiplied()).collect();
+    let [w, h] = img.resolution();
+    let bytes = img.pixels().iter().flat_map(|c| c.to_srgba_unmultiplied()).collect();
     Some((bytes, w as u32, h as u32))
 }
 
@@ -127,7 +127,7 @@ fn paint_variant(painter: &Painter, rect: Rect, ico: Ico, dark: bool, size: f32,
     let px = (size * ppp).round().max(1.0) as u32;
     if let Some(tex) = texture(ctx, Key { name: ico.0, dark, px, variant }) {
         // The texture is exactly as many pixels as it covers, on whole pixels.
-        let [w, h] = tex.size();
+        let [w, h] = tex.resolution();
         let (w, h) = (w as f32 / ppp, h as f32 / ppp);
         let c = rect.center();
         let min = pos2(((c.x - w / 2.0) * ppp).round() / ppp, ((c.y - h / 2.0) * ppp).round() / ppp);
@@ -526,8 +526,8 @@ mod tests {
             for dark in [false, true] {
                 for variant in [Variant::Normal, Variant::Disabled] {
                     let img = rasterize(Key { name: icon.0, dark, px: 32, variant }).unwrap_or_else(|| panic!("{} fails to render", icon.0));
-                    assert!(img.size[0] >= 8 && img.size[1] >= 8, "{} is {:?}", icon.0, img.size);
-                    assert!(img.pixels.iter().any(|p| p.a() > 0), "{} renders empty", icon.0);
+                    assert!(img.resolution()[0] >= 8 && img.resolution()[1] >= 8, "{} is {:?}", icon.0, img.resolution());
+                    assert!(img.pixels().iter().any(|p| p.a() > 0), "{} renders empty", icon.0);
                 }
             }
         }

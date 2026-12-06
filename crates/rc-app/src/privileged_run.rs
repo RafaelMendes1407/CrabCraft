@@ -73,8 +73,16 @@ impl Plan {
     }
 }
 pub(crate) fn digest(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    use std::fmt::Write;
+
+    let hash = Sha256::digest(bytes);
+    let mut out = String::with_capacity(hash.len() * 2);
+    for byte in hash {
+        let _ = write!(out, "{byte:02x}");
+    }
+    out
 }
+
 fn check(stop: &rc_dotnet::CancelToken) -> Result<(), Error> {
     if stop.is_cancelled() { Err(Error::Cancelled) } else { Ok(()) }
 }

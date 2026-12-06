@@ -3,11 +3,12 @@ name = "rc-term"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [dependencies]
 egui.workspace = true
-rc-kit = { path = "../rc-kit" }
-rc-core = { path = "../rc-core" }
+rc-kit ={workspace = true}
+rc-core = {workspace = true}
 alacritty_terminal = "0.26"
 portable-pty = "0.9"
 anyhow = "1.0"
@@ -15,4 +16,3 @@ parking_lot = "0.12"
 
 [dev-dependencies]
 egui_kittest.workspace = true
-wgpu.workspace = true
