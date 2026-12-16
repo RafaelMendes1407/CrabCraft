@@ -15,7 +15,7 @@ ropey = "1.6.1"
 smallvec = "1.15"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-tree-sitter = "0.25"
+tree-sitter = "0.27.2"
 tree-sitter-xml = "0.7"
 tree-sitter-json = "0.24"
 tree-sitter-md = "0.5"
@@ -26,32 +26,37 @@ tree-sitter-css = "0.25"
 tree-sitter-javascript = "0.25"
 tree-sitter-typescript = "0.23"
 crossbeam-channel = "0.5"
-egui = "0.37.0"
-eframe = { version = "0.37.0", default-features = false, features = ["accesskit", "default_fonts", "wgpu_no_default_features", "persistence"] }
-egui-wgpu = { version = "0.37.0", default-features = false }
-wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "metal", "wgsl"] }
-egui_kittest = { version = "0.37.0", features = ["wgpu", "snapshot"] }
+egui = "0.38.0"
+eframe = { version = "0.38.0", default-features = false, features = ["clipboard","accesskit", "default_fonts", "wgpu_no_default_features", "persistence"] }
+wgpu = { version = "30", default-features = false }
+egui_kittest = { version = "0.38.0", features = ["wgpu", "snapshot"] }
 tokio = { version = "1", features = ["rt-multi-thread", "net", "sync", "time", "macros", "process", "io-util", "fs"] }
 proptest = "1"
 criterion = "0.8"
-rc-text = { path = "crates/rc-text" }
-rc-syntax = { path = "crates/rc-syntax" }
-rc-editor = { path = "crates/rc-editor" }
-rc-kit = { path = "crates/rc-kit" }
-rc-core = { path = "crates/rc-core" }
-rc-lsp = { path = "crates/rc-lsp" }
-rc-dap = { path = "crates/rc-dap" }
-rc-dotnet = { path = "crates/rc-dotnet" }
-rc-cargo = { path = "crates/rc-cargo" }
-rc-vcs = { path = "crates/rc-vcs" }
-rc-search = { path = "crates/rc-search" }
-rc-term = { path = "crates/rc-term" }
+# shared deps
+sha2 = "0.11.3"
+
+# Keep internal workspace crates as direct relative path dependencies instead of
+# `workspace = true` to avoid a known `cargo-deny` (`unresolved-workspace-dependency`)
+# bug in the CI security check.
+rc-text = { path = "./crates/rc-text" }
+rc-syntax = { path = "./crates/rc-syntax" }
+rc-kit = { path = "./crates/rc-kit" }
+rc-core = { path = "./crates/rc-core" }
 
 [profile.release]
-lto = "fat"
-codegen-units = 1
-strip = true
+opt-level = 3            # ctually sweetspot.
+lto = true               # Full LTO removes unused code across all crates
+codegen-units = 1        # Better cross-crate optimization and smaller binary
+strip = true             # Removes all symbols and debug info from the final binary
+debug = false            # Saves build time by not generating debug info in the first place
 
+[profile.dev]
+split-debuginfo = "unpacked" # Speeds up linking on Linux/macOS by skipping debug info merging
+
+# Compile third-party dependencies with optimizations so the GUI stays responsive,
+# while keeping your own workspace crates unoptimized for instant rebuilds.
 # Tree-sitter and the rope are hot paths even in debug builds (tests, snapshots).
 [profile.dev.package."*"]
-opt-level = 2
+opt-level = 2               # Fast runtime performance for egui, wgpu, and tree-sitter
+debug = false               # No debug symbols needed for external dependencies (saves RAM & link time)

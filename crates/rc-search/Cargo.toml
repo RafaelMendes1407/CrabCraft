@@ -3,6 +3,7 @@ name = "rc-search"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [dependencies]
 rc-core = { path = "../rc-core" }

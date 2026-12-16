@@ -88,11 +88,20 @@ impl Prepared {
     }
 }
 fn verify(binary: &[u8], checksum: &[u8]) -> Result<(), InstallError> {
+    use std::fmt::Write;
+
     let text = std::str::from_utf8(checksum).map_err(|_| InstallError::Checksum)?;
     let hash = text.split_whitespace().next().filter(|s| s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())).ok_or(InstallError::Checksum)?;
-    let actual = format!("{:x}", Sha256::digest(binary));
+
+    let digest = Sha256::digest(binary);
+    let mut actual = String::with_capacity(digest.len() * 2);
+    for byte in digest {
+        let _ = write!(actual, "{byte:02x}");
+    }
+
     if actual.eq_ignore_ascii_case(hash) { Ok(()) } else { Err(InstallError::Checksum) }
 }
+
 async fn read(http: &reqwest::Client, url: &str, max: usize) -> Result<Vec<u8>, InstallError> {
     let mut response =
         http.get(url).send().await.map_err(|e| InstallError::Network(e.to_string()))?.error_for_status().map_err(|e| InstallError::Network(e.to_string()))?;

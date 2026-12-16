@@ -138,10 +138,11 @@ impl NativeMenu {
         built.menu.init_for_nsapp();
         let (tx, rx) = channel();
         let repaint = ctx.clone();
-        MenuEvent::set_event_handler(Some(move |e: MenuEvent| {
+        MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |e: MenuEvent| {
             let _ = tx.send(e.id().as_ref().to_string());
             repaint.request_repaint();
-        }));
+        })));
+
         Some(NativeMenu {
             _menu: built.menu,
             ctx: ctx.clone(),
